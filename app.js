@@ -76,30 +76,45 @@
   function formations(){
     return timeline('formation','Mon parcours de <em>formation</em>','D’où je viens et où j’en suis aujourd’hui.',D.formations,function(f){
       return '<span class="tag">'+esc(f.periode)+'</span><h3>'+esc(f.titre)+(f.enCours?'<span class="badge">En cours</span>':'')+'</h3>'+
-        '<p>'+esc(f.lieu)+(f.description?' — '+esc(f.description):'')+'</p>'+
+        '<p><strong>'+esc(f.lieu)+'</strong>'+(f.description?' — '+esc(f.description):'')+'</p>'+
         (f.points&&f.points.length?'<ul>'+f.points.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'');
     });
   }
   function experiences(){
-    return timeline('experiences','Expériences <em>professionnelles</em>','Alternance, stages et emplois, du plus récent au plus ancien.',D.experiences,function(e){
-      return '<span class="tag">'+esc(e.periode)+' · '+esc(e.type)+'</span><h3>'+esc(e.poste)+(e.enCours?'<span class="badge">En cours</span>':'')+'</h3>'+
-        '<p>'+esc(e.entreprise)+'</p>'+
+    return timeline('experiences','Expériences <em>professionnelles</em>','Mes expériences en entreprise.',D.experiences,function(e){
+      return '<span class="tag">'+esc([e.periode,e.type].filter(Boolean).join(' · '))+'</span><h3>'+esc(e.entreprise)+(e.enCours?'<span class="badge">En cours</span>':'')+'</h3>'+
+        '<p><strong>'+esc(e.poste)+'</strong></p>'+
         (e.missions&&e.missions.length?'<ul>'+e.missions.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'');
     });
   }
   function certifs(){
     return '<div class="page-title"><h1>Mes <em>certifications</em></h1><p class="lead">Diplômes et certifications, du plus récent au plus ancien.</p></div>'+
-      '<div class="grid">'+D.certifications.map(function(c){
-        return '<article class="card reveal"><span class="tag">'+esc(c.annee)+'</span><h3>'+esc(c.titre)+'</h3>'+
+      (D.certifications.length?'':'<p class="sub" style="margin-top:32px">Aucune certification pour le moment.</p>')+'<div class="grid">'+D.certifications.map(function(c){
+        var logo='';
+        if(c.logo){
+          logo='<div class="logo-tile">'+(/^\s*<svg/i.test(c.logo)?c.logo:
+            '<img src="'+esc(c.logo)+'" alt="Logo '+esc(c.organisme)+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'">')+'</div>';
+        }
+        return '<article class="card reveal"><div class="cert-head">'+logo+'<div>'+
+          (c.annee?'<span class="tag">'+esc(c.annee)+'</span>':'')+'<h3>'+esc(c.titre)+'</h3></div></div>'+
           '<p>'+esc(c.organisme)+(c.description?' — '+esc(c.description):'')+'</p>'+
           (c.lien?'<a class="more" href="'+esc(c.lien)+'"'+ext(c.lien)+'>Voir le certificat ↗</a>':'')+'</article>'}).join('')+'</div>';
   }
+  function liste(titre,items){
+    return items&&items.length?'<h4>'+titre+'</h4><ul>'+items.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'';
+  }
   function projets(){
     return '<div class="page-title"><h1>Mes <em>projets</em></h1><p class="lead">Une sélection de réalisations.</p></div>'+
+      (D.projets.length?'':'<p class="sub" style="margin-top:32px">Aucun projet pour le moment.</p>')+
       '<div class="grid">'+D.projets.map(function(p){
+        var meta=[p.annee,p.outils].filter(Boolean).join(' · ');
         return '<article class="card reveal">'+(p.image?'<img src="'+esc(p.image)+'" alt="Aperçu : '+esc(p.titre)+'" loading="lazy">':'')+
-          '<span class="tag">'+esc(p.annee)+(p.outils?' · '+esc(p.outils):'')+'</span><h3>'+esc(p.titre)+'</h3><p>'+esc(p.description)+'</p>'+
-          (p.lien?'<a class="more" href="'+esc(p.lien)+'"'+ext(p.lien)+'>Voir le projet ↗</a>':'')+'</article>'}).join('')+'</div>';
+          (meta?'<span class="tag">'+esc(meta)+'</span>':'')+'<h3>'+esc(p.titre)+'</h3><p>'+esc(p.description)+'</p>'+
+          liste('Objectifs',p.objectifs)+liste('Éléments techniques',p.elementsTechniques)+
+          '<div class="btns" style="margin-top:18px">'+
+            (p.pdf?'<a class="btn primary" href="'+esc(p.pdf)+'" download="'+esc(p.pdf.split('/').pop())+'">'+IC.dl+esc(p.pdfLibelle||'En savoir plus')+'</a>':'')+
+            (p.lien?'<a class="btn" href="'+esc(p.lien)+'"'+ext(p.lien)+'>Voir le projet ↗</a>':'')+
+          '</div></article>'}).join('')+'</div>';
   }
 
   var views={
@@ -131,6 +146,7 @@
 
   /* Sphère de points rouge (page d'accueil) */
   var c=document.getElementById('sphere');if(!c)return;
+  var FPS=20, step=1000/FPS, last=0;
   var x=c.getContext('2d'),N=260,P=[],g=Math.PI*(3-Math.sqrt(5)),ang=0;
   for(var i=0;i<N;i++){var y=1-2*i/(N-1),r=Math.sqrt(1-y*y),t=g*i;
     P.push({x:Math.cos(t)*r,y:y,z:Math.sin(t)*r,s:Math.random()})}
@@ -143,9 +159,14 @@
       var X=p.x*cs-p.z*sn,Z=p.x*sn+p.z*cs,k=(Z+1.4)/2.4;
       x.globalAlpha=.15+.85*k;x.beginPath();
       x.arc(w/2+X*R,w/2+p.y*R,(1+p.s*2.2)*k+.4,0,7);x.fill()});
-    ang+=.003;
+    ang+=.003*(60/FPS);;
   }
   size();addEventListener('resize',size);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)draw();
-  else(function loop(){draw();requestAnimationFrame(loop)})();
+  else(function loop(t){
+  requestAnimationFrame(loop);      // on programme déjà la suite
+  if(t-last<step) return;           // trop tôt : on ne dessine pas
+  last=t;
+  draw();
+})();
 })();
