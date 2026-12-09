@@ -87,18 +87,96 @@
         (e.missions&&e.missions.length?'<ul>'+e.missions.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'');
     });
   }
+  function logoHtml(c){
+    if(!c.logo)return '';
+    return '<div class="logo-tile">'+(/^\s*<svg/i.test(c.logo)?c.logo:
+      '<img src="'+esc(c.logo)+'" alt="Logo '+esc(c.organisme)+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'">')+'</div>';
+  }
+  function badges(c){
+    return '<div class="badges">'+(c.annee?'<span class="year-badge">'+esc(c.annee)+'</span>':'')+
+      (c.enCours?'<span class="badge">En cours</span>':'')+'</div>';
+  }
+  function aDetails(c){
+    return c.presentation||c.difficultes||c.bilan||(c.contenu&&c.contenu.length)||(c.appris&&c.appris.length)||
+      (c.tags&&c.tags.length)||(c.images&&c.images.length);
+  }
   function certifs(){
     return '<div class="page-title"><h1>Mes <em>certifications</em></h1><p class="lead">Diplômes et certifications, du plus récent au plus ancien.</p></div>'+
-      (D.certifications.length?'':'<p class="sub" style="margin-top:32px">Aucune certification pour le moment.</p>')+'<div class="grid">'+D.certifications.map(function(c){
-        var logo='';
-        if(c.logo){
-          logo='<div class="logo-tile">'+(/^\s*<svg/i.test(c.logo)?c.logo:
-            '<img src="'+esc(c.logo)+'" alt="Logo '+esc(c.organisme)+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'">')+'</div>';
-        }
-        return '<article class="card reveal"><div class="cert-head">'+logo+'<div>'+
-          (c.annee?'<span class="tag">'+esc(c.annee)+'</span>':'')+'<h3>'+esc(c.titre)+'</h3></div></div>'+
-          '<p>'+esc(c.organisme)+(c.description?' — '+esc(c.description):'')+'</p>'+
-          (c.lien?'<a class="more" href="'+esc(c.lien)+'"'+ext(c.lien)+'>Voir le certificat ↗</a>':'')+'</article>'}).join('')+'</div>';
+      (D.certifications.length?'':'<p class="sub" style="margin-top:32px">Aucune certification pour le moment.</p>')+'<div class="grid">'+D.certifications.map(function(c,i){
+        var det=aDetails(c);
+        return '<article class="card reveal'+(det?' clickable':'')+'"'+(det?' tabindex="0" role="button" aria-haspopup="dialog" data-i="'+i+'" aria-label="Voir le détail : '+esc(c.titre)+'"':'')+'>'+
+          '<div class="cert-head">'+logoHtml(c)+'<div>'+badges(c)+'<h3>'+esc(c.titre)+'</h3></div></div>'+
+          '<p><strong>'+esc(c.organisme)+'</strong>'+(c.description?' — '+esc(c.description):'')+'</p>'+
+          (c.lien?'<a class="more" href="'+esc(c.lien)+'"'+ext(c.lien)+'>Voir le certificat ↗</a>':'')+
+          (det?'<span class="hint">Voir le détail ↗</span>':'')+'</article>'}).join('')+'</div>';
+  }
+  /* Fenêtre de détail d'une certification */
+  function initModal(){
+    var cards=document.querySelectorAll('.card.clickable');
+    if(!cards.length)return;
+    var m=document.createElement('div');
+    m.className='modal';m.hidden=true;
+    m.innerHTML='<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+
+      '<button class="modal-back" type="button">← Toutes les certifications</button>'+
+      '<button class="icon-btn modal-close" type="button" aria-label="Fermer la fenêtre">×</button><div id="modal-body"></div></div>';
+    document.body.appendChild(m);
+    var box=m.firstChild,body=m.querySelector('#modal-body'),closeBtn=m.querySelector('.modal-close'),
+        backBtn=m.querySelector('.modal-back'),last=null;
+    function liste2(titre,items){
+      return items&&items.length?'<h4>'+titre+'</h4><ul>'+items.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'';
+    }
+    function gallery(imgs){
+      if(!imgs||!imgs.length)return '';
+      return '<div class="gallery">'+imgs.map(function(g){
+        return '<figure><img src="'+esc(g.src)+'" alt="'+esc(g.legende||'Aperçu')+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'">'+
+          (g.legende?'<figcaption>'+esc(g.legende)+'</figcaption>':'')+'</figure>'}).join('')+'</div>';
+    }
+    function bilan(c){
+      if(!c.difficultes&&!c.bilan)return '';
+      return '<h4>Difficultés rencontrées et bilan</h4>'+
+        (c.difficultes?'<div class="sub-block"><b>Difficultés</b><p>'+esc(c.difficultes)+'</p></div>':'')+
+        (c.bilan?'<div class="sub-block"><b>Bilan</b><p>'+esc(c.bilan)+'</p></div>':'');
+    }
+    function open(i,from){
+      var c=D.certifications[i];
+      body.innerHTML='<div class="cert-head modal-head">'+logoHtml(c)+'<div><span class="tag">'+
+        esc([c.annee,c.periode].filter(Boolean).join(' · '))+'</span><h3 id="modal-title">'+esc(c.titre)+'</h3>'+
+        (c.enCours?'<div class="badges"><span class="badge">En cours</span></div>':'')+'</div></div>'+
+        (c.description?'<p class="modal-resume">'+esc(c.description)+'</p>':'')+
+        (c.tags&&c.tags.length?'<div class="chips">'+c.tags.map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join('')+'</div>':'')+
+        gallery(c.images)+
+        (c.presentation?'<h4>Présentation</h4><p class="modal-text">'+esc(c.presentation)+'</p>':'')+
+        liste2('Contenu de la certification',c.contenu)+liste2('Ce que j’ai appris',c.appris)+bilan(c)+
+        (c.lien?'<div class="btns" style="margin-top:20px"><a class="btn primary" href="'+esc(c.lien)+'"'+ext(c.lien)+'>Voir le certificat ↗</a></div>':'');
+      last=from;m.hidden=false;box.scrollTop=0;document.body.style.overflow='hidden';backBtn.focus();
+    }
+    function close(){
+      m.hidden=true;document.body.style.overflow='';
+      if(last&&last.focus)last.focus();
+    }
+    cards.forEach(function(el){
+      el.addEventListener('click',function(e){
+        if(e.target.closest&&e.target.closest('a'))return;
+        open(+el.getAttribute('data-i'),el);
+      });
+      el.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();open(+el.getAttribute('data-i'),el)}
+      });
+    });
+    closeBtn.addEventListener('click',close);
+    backBtn.addEventListener('click',close);
+    m.addEventListener('click',function(e){if(e.target===m)close()});
+    document.addEventListener('keydown',function(e){
+      if(m.hidden)return;
+      if(e.key==='Escape'){close();return}
+      if(e.key==='Tab'){
+        var f=box.querySelectorAll('a[href],button');
+        if(!f.length)return;
+        var first=f[0],end=f[f.length-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();end.focus()}
+        else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();first.focus()}
+      }
+    });
   }
   function liste(titre,items){
     return items&&items.length?'<h4>'+titre+'</h4><ul>'+items.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'';
@@ -126,6 +204,7 @@
   document.getElementById('nav').outerHTML=nav();
   document.getElementById('app').innerHTML=(views[page]||views.accueil)();
   document.getElementById('footer').innerHTML=footer();
+  if(page==='certifications')initModal();
 
   /* Menu mobile */
   var nb=document.getElementById('navbar'),bg=document.getElementById('burger');

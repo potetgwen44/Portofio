@@ -130,13 +130,54 @@ footer a:hover{color:var(--accent)}
 .card h4{margin:16px 0 0;font:500 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .card h4+ul{margin-top:6px}
 
-/* Logos des certifications : pastille claire, lisible en thème sombre comme en thème clair */
-.cert-head{display:flex;align-items:center;gap:16px;margin-bottom:4px}
-.logo-tile{flex:0 0 64px;width:64px;height:64px;padding:9px;border-radius:14px;background:#fff;
-  border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;
-  transition:border-color .25s,box-shadow .25s}
-.logo-tile img,.logo-tile svg{width:100%;height:100%;object-fit:contain;display:block}
-.card:hover .logo-tile{border-color:var(--accent);box-shadow:0 4px 14px var(--accent-soft)}
-.cert-head h3{margin:0}
-.cert-head .tag{display:block}
-@media(max-width:480px){.logo-tile{flex-basis:52px;width:52px;height:52px;padding:7px}}
+/* Logos des certifications : pastille blanche 48 px, image entière (jamais coupée ni déformée) */
+.cert-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.cert-head h3{margin:0;line-height:1.25}
+.cert-head .tag{display:block;margin-bottom:2px}
+.logo-tile{flex-shrink:0;width:48px;height:48px;padding:6px;border-radius:12px;background:#ffffff;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo-tile img,.logo-tile svg{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Badges d'année et « En cours » */
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px}
+.badges:empty{display:none}
+.badges .badge{margin:0}
+.year-badge{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);border:1px solid var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:99px}
+
+/* Cartes cliquables */
+.card.clickable{cursor:pointer}
+.card .hint{display:inline-block;margin-top:14px;font-size:.92rem;font-weight:600;color:var(--accent);opacity:.85;transition:opacity .2s,transform .2s}
+.card.clickable:hover .hint{opacity:1;transform:translateX(3px)}
+
+/* Fenêtre de détail (modale) */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(4px);animation:fondu .2s ease}
+.modal[hidden]{display:none}
+.modal-box{position:relative;width:100%;max-width:720px;max-height:calc(100vh - 40px);overflow-y:auto;
+  background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:20px;padding:24px 28px 28px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);animation:monte .25s ease}
+.modal-back{display:inline-flex;align-items:center;margin:0 0 18px;padding:0;background:none;border:0;
+  font:600 .92rem var(--sans);color:var(--accent);cursor:pointer;transition:transform .2s}
+.modal-back:hover{transform:translateX(-3px);text-decoration:underline}
+.modal-head{margin-bottom:12px;padding-right:44px}
+.modal-head h3{font-size:1.35rem}
+.modal-head .badges{margin:8px 0 0}
+.modal-resume{color:var(--mut);margin:0 0 4px}
+.modal-box .chips{margin-top:12px}
+.modal-text{color:var(--mut);margin-top:8px}
+.modal-box h4{margin:24px 0 0;font:500 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.modal-box ul{margin:8px 0 0 20px;color:var(--mut)}
+.modal-box li{margin-top:5px}
+.modal-close{position:absolute;top:14px;right:14px;font-size:1.5rem;line-height:1}
+.gallery{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:18px}
+.gallery figure{margin:0}
+.gallery img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.gallery figcaption{margin-top:6px;font-size:.85rem;color:var(--mut);line-height:1.4}
+.sub-block{margin-top:10px;padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0}
+.sub-block b{display:block;font:600 .82rem var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.sub-block p{margin:4px 0 0;color:var(--mut);font-size:.98rem}
+@keyframes fondu{from{opacity:0}to{opacity:1}}
+@keyframes monte{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.modal,.modal-box{animation:none}}
+@media(max-width:480px){.modal-box{padding:20px 18px 22px}.modal-head h3{font-size:1.2rem}}
