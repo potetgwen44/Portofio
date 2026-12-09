@@ -11,7 +11,8 @@ window.PORTFOLIO = {
   identite: {
     prenom: "Gwen",                      // Prénom (affiché en gras)
     nom: "POTET",                        // Nom (affiché en rouge, italique)
-    initiales: "GP",                     // Logo rond de la barre de navigation
+    initiales: "GP",                     // Initiales du logo de la barre de navigation (si logoNav est vide)
+    logoNav: "images/gwen.png",          // Image du logo de la barre de navigation. "" = afficher les initiales
     titre: "BTS Services Informatiques aux Organisations",   // Sous-titre en rouge
     accroche: "Bienvenue sur mon portfolio.",
     email: "",                           // Ex : "gwen@exemple.fr". "" = bouton « Me contacter » masqué

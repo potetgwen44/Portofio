@@ -16,12 +16,18 @@
     menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
   };
 
+  /* Logo du menu : image si logoNav est renseigné (initiales si l'image est introuvable), sinon initiales */
+  function brandLogo(){
+    if(!I.logoNav)return '<i>'+esc(I.initiales)+'</i>';
+    return '<img class="brand-logo" src="'+esc(I.logoNav)+'" alt="Logo '+esc(I.prenom+' '+I.nom)+'" data-ini="'+esc(I.initiales)+'" '+
+      'onerror="var i=document.createElement(\'i\');i.textContent=this.getAttribute(\'data-ini\');this.replaceWith(i)">';
+  }
   function nav(){
     var links=D.pages.map(function(p){
       return '<a href="'+esc(p.href)+'"'+(p.id===page?' aria-current="page"':'')+'>'+esc(p.label)+'</a>';
     }).join('');
     return '<nav class="nav" id="navbar" aria-label="Navigation principale">'+
-      '<a class="brand" href="'+esc(D.pages[0].href)+'"><i>'+esc(I.initiales)+'</i>'+esc(I.prenom.charAt(0))+'.'+esc(I.nom)+'</a>'+
+      '<a class="brand" href="'+esc(D.pages[0].href)+'">'+brandLogo()+esc(I.prenom.charAt(0))+'.'+esc(I.nom)+'</a>'+
       '<div class="links" id="links">'+links+'</div>'+
       '<div class="right">'+
         (L.linkedin?'<a class="pill" href="'+esc(L.linkedin)+'"'+ext(L.linkedin)+'>LinkedIn ↗</a>':'')+

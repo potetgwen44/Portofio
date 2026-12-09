@@ -29,7 +29,8 @@ a{color:var(--accent)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:var(--txt);text-decoration:none}
 .brand i{font-style:normal;font-size:.8rem;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
   background:linear-gradient(135deg,var(--accent),#7a0008);color:#fff;transition:transform .25s}
-.brand:hover i{transform:rotate(-8deg) scale(1.06)}
+.brand:hover i,.brand:hover .brand-logo{transform:rotate(-8deg) scale(1.06)}
+.brand-logo{width:34px;height:34px;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--line);transition:transform .25s}
 .links{display:flex;gap:4px;margin:0 auto}
 .links a{color:var(--mut);text-decoration:none;font-size:.93rem;padding:7px 13px;border-radius:9px;transition:color .2s,background .2s}
 .links a:hover{color:var(--txt);background:var(--accent-soft)}
