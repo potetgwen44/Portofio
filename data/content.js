@@ -16,7 +16,8 @@ window.PORTFOLIO = {
     accroche: "Bienvenue sur mon portfolio.",
     email: "",                           // Ex : "gwen@exemple.fr". "" = bouton « Me contacter » masqué
     telephone: "",                       // Ex : "06 00 00 00 00". "" = masqué
-    photo: ""                            // Ex : "images/photo.jpg" (voir GUIDE.md). "" = pas de photo
+    photo: "images/gwen.png",            // Photo affichée en haut de « Qui suis-je ? ». "" = pas de photo
+    legendePhoto: "C’est moi"            // Texte sous la photo. "" = pas de légende
   },
 
   /* ---------- 2. LIENS & RÉSEAUX SOCIAUX ---------- */

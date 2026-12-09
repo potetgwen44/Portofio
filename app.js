@@ -56,7 +56,8 @@
     var p=D.presentation;
     return '<section class="section reveal" id="qui-suis-je"><h2>Qui <em>suis-je</em> ?</h2>'+
       '<p class="sub">Une courte présentation personnelle.</p><div class="about"><div>'+
-      (I.photo?'<img class="photo" src="'+esc(I.photo)+'" alt="Photo de '+esc(I.prenom)+'">':'')+
+      (I.photo?'<figure class="photo-box"><img class="photo" src="'+esc(I.photo)+'" alt="Photo de '+esc(I.prenom)+'" onerror="this.parentNode.style.display=\'none\'">'+
+        (I.legendePhoto?'<figcaption>'+esc(I.legendePhoto)+'</figcaption>':'')+'</figure>':'')+
       p.paragraphes.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'</div>'+
       '<div class="card"><ul class="facts">'+p.faits.map(function(f){
         return '<li><b>'+esc(f.label)+'</b><span>'+esc(f.valeur)+'</span></li>'}).join('')+'</ul></div></div></section>';
