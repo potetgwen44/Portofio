@@ -132,11 +132,21 @@
     function liste2(titre,items){
       return items&&items.length?'<h4>'+titre+'</h4><ul>'+items.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'';
     }
+    function imgTag(src,alt,cls,autre){
+      return '<img'+(cls?' class="'+cls+'"':'')+' src="'+esc(src)+'" alt="'+esc(alt)+'" loading="lazy"'+(autre?' data-alt="'+esc(autre)+'"':'')+
+        ' onerror="if(this.dataset.alt&&this.src.indexOf(this.dataset.alt)<0){this.src=this.dataset.alt}else{this.parentNode.style.display=\'none\'}">';
+    }
     function gallery(imgs){
       if(!imgs||!imgs.length)return '';
       return '<div class="gallery">'+imgs.map(function(g){
-        return '<figure><img src="'+esc(g.src)+'" alt="'+esc(g.legende||'Aperçu')+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'">'+
-          (g.legende?'<figcaption>'+esc(g.legende)+'</figcaption>':'')+'</figure>'}).join('')+'</div>';
+        var alt=g.legende||'Aperçu',h;
+        if(g.srcClair||g.srcSombre){
+          /* Deux versions : le thème actif (attribut data-theme de <html>) choisit laquelle est visible, via le CSS */
+          var cl=g.srcClair||g.srcSombre,so=g.srcSombre||g.srcClair;
+          h=imgTag(cl,alt,'img-theme-clair',so)+imgTag(so,alt,'img-theme-sombre',cl);
+        }else if(g.src){h=imgTag(g.src,alt,'','')}
+        else return '';
+        return '<figure>'+h+(g.legende?'<figcaption>'+esc(g.legende)+'</figcaption>':'')+'</figure>'}).join('')+'</div>';
     }
     function bilan(c){
       if(!c.difficultes&&!c.bilan)return '';

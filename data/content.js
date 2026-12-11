@@ -128,8 +128,11 @@ window.PORTFOLIO = {
   // logo          : image dans images/ (ex : "images/unity.png") OU un SVG complet
   //                 ("<svg ...>...</svg>"). "" = pas de logo. Image introuvable = logo masqué.
   // tags          : petits badges de mots-clés (fenêtre de détail). [] = masqués.
-  // images        : galerie d'aperçus { src: "images/xxx.png", legende: "…" }. [] = galerie masquée.
-  //                 Plusieurs images s'affichent côte à côte.
+  // images        : galerie d'aperçus, [] = galerie masquée. Plusieurs images s'affichent côte à côte.
+  //                 Deux formes possibles pour chaque image :
+  //                 • adaptée au thème : { srcClair: "images/xxxC.png", srcSombre: "images/xxxS.png", legende: "…" }
+  //                   (C = thème clair, S = thème sombre ; la bonne version s'affiche selon le thème actif)
+  //                 • image unique : { src: "images/xxx.png", legende: "…" }
   // description   : résumé court affiché sur la carte et dans la fenêtre.
   // presentation  : paragraphe « Présentation ».
   // contenu       : liste « Contenu de la certification ».
@@ -145,9 +148,9 @@ window.PORTFOLIO = {
       titre: "TryHackMe — Pratique de la cybersécurité",
       organisme: "TryHackMe",
       logo: "images/tryhackme.png",
-      tags: ["TryHackMe", "Cybersécurité", "Réseaux", "Systèmes OS", "Web Hacking", "Defensive Security"],
+      tags: ["TryHackMe", "Cybersécurité", "Réseaux", "Linux & Windows", "Web Hacking", "Defensive Security"],
       images: [
-        { src: "images/tryhackme-modules.jpg", legende: "Modules validés à 100 % sur mon profil TryHackMe" }
+        { srcClair: "images/tryhackmeC.jpg", srcSombre: "images/tryhackmeS.jpg", legende: "Modules validés à 100 % sur mon profil TryHackMe" }
       ],
       description: "Entraînement pratique à la cybersécurité en deuxième année (7 modules validés à 100 %) : fondamentaux réseaux, systèmes d’exploitation, sécurité défensive et web hacking.",
       presentation: "Dans le cadre de ma deuxième année de BTS SIO (SISR), j’utilise la plateforme TryHackMe pour compléter mes cours par de la pratique intensive sur des environnements virtuels interactifs. L’avantage majeur de ces formations est l’apprentissage par la pratique (« hands-on ») : chaque notion théorique est immédiatement testée sur des machines réelles et des scénarios guidés, permettant de comprendre concrètement comment fonctionne une attaque et comment sécuriser un système.",
@@ -162,7 +165,8 @@ window.PORTFOLIO = {
         "Faire le lien direct entre l’administration systèmes/réseaux et la sécurité opérationnelle (vision offensive et défensive)",
         "Manipuler des environnements virtuels en autonomie et diagnostiquer le comportement d’un réseau ou d’un OS face à une menace",
         "Acquérir une méthodologie structurée d’analyse, de recherche d’indices et de résolution de problèmes techniques",
-        "Progresser à mon rythme grâce à des parcours progressifs qui valident chaque compétence par la pratique"
+        "Progresser à mon rythme grâce à des parcours progressifs qui valident chaque compétence par la pratique",
+        "Comprendre le fonctionnement des requêtes web et des vulnérabilités courantes (Web Hacking), ainsi que les bases de la surveillance et réponse aux incidents (Defensive Security)"
       ],
       difficultes: "Certains labs demandent de croiser plusieurs compétences techniques simultanément (réseau, systèmes, logique web) et de chercher la bonne approche en autonomie lorsque les indications deviennent plus légères.",
       bilan: "7 modules déjà complétés à 100 % et un entraînement continu tout au long de ma deuxième année, offrant un vrai plus concret pour mes futures missions d’administrateur systèmes et réseaux.",
@@ -177,8 +181,8 @@ window.PORTFOLIO = {
       logo: "images/openclassrooms.png",
       tags: ["WordPress 6", "CMS", "Développement Web", "Sécurité numérique"],
       images: [
-        { src: "images/oc-wordpress.png", legende: "Cours terminé : Créez votre premier site avec WordPress 6 (démarré le 20 janv. 2026)" },
-        { src: "images/oc-securite.png", legende: "Cours terminé : Découvrez les bases de la sécurité numérique (démarré le 8 janv. 2026)" }
+        { srcClair: "images/sitewordpressC.png", srcSombre: "images/sitewordpressS.png", legende: "Cours terminé : Créez votre premier site avec WordPress 6 (démarré le 20 janv. 2026)" },
+        { srcClair: "images/basesecnumC.png", srcSombre: "images/basesecnumS.png", legende: "Cours terminé : Découvrez les bases de la sécurité numérique (démarré le 8 janv. 2026)" }
       ],
       description: "Validation de deux cours certifiants en première année : création d’un site complet sous WordPress 6 et maîtrise des bases de la sécurité numérique.",
       presentation: "Réalisation de deux formations en ligne sur OpenClassrooms durant ma première année pour acquérir des compétences pratiques en création de site web avec un CMS et consolider mes bases en sécurité informatique.",
